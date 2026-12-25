@@ -22,6 +22,7 @@ RING_CENTRE = (0.0, -0.503)     # ring centre in the frame mesh frame
 RING_PHASE = 3.75               # ring tooth centre offset (deg), measured from the mesh
 PLANET_ANGLES = [30.0, 150.0, 270.0]
 PLATE = (90.0, 89.497)          # where the ring centre sits on the plate
+OUT_PLATE = (160.0, 89.5)       # output knob, printed separately, beside the spinner
 
 
 def load_3mf_mesh(zf, path):
@@ -73,6 +74,8 @@ sV, sT = load_stl(os.path.join(HERE, "parts/sun.stl"))
 pV, pT = load_stl(os.path.join(HERE, "parts/planet.stl"))
 
 sunV = xform(sV, rot_deg=RING_PHASE, trans=(PLATE[0], PLATE[1], 0.0))
+ov, oT = load_stl(os.path.join(HERE, "parts/output_carrier.stl"))
+outV = xform(ov, trans=(OUT_PLATE[0], OUT_PLATE[1], 0.0))
 parts = [("frame", fV, fT), ("sun", sunV, sT)]
 for i, ang in enumerate(PLANET_ANGLES):
     th = ang + RING_PHASE
@@ -81,7 +84,9 @@ for i, ang in enumerate(PLANET_ANGLES):
                   xform(pV, rot_deg=PP + th, trans=(PLATE[0] + C * math.cos(r),
                                                     PLATE[1] + C * math.sin(r), 0.0)), pT))
 
-# ---- write the 3mf (single model file, 5 objects inline) --------------------------------
+parts.append(("output", outV, oT))   # separate print, laid beside the spinner on the plate
+
+# ---- write the 3mf (single model file, 6 objects inline) --------------------------------
 def model_xml(name, V, T, oid):
     out = [f'  <object id="{oid}" name="{name}" type="model">',
            "   <mesh>", "    <vertices>"]

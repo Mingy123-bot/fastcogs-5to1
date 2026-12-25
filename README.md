@@ -34,6 +34,29 @@ a 12T sun at 24 DP only reaches Ø14.7 with a root Ø10.1 — no room. The sun i
 gear with a Ø6 bore (pinch it, or fit it on a pin). Keeping the finger hole means keeping the
 24T sun, which forces a 96T ring (4 × 36T planets, frame ~2× bigger) — not done here.
 
+## Input knob + output knob
+
+**Input knob** (fused to the sun, printed with the spinner): Ø11 × 11 mm on the sun's top face,
+12 grip grooves, 45° top chamfer. It has to stay under Ø11.8 — the planets' top tooth bands
+come within 6.08 mm of the sun's centre, so a wider knob collides with them.
+
+**Output knob** (`carrier.sculta`, **printed separately**, drops on top): the whole ring is the
+knob you hold — r 10 … 30 (Ø60), 6 mm tall (z 12 … 18), 48 grip flutes, a pointer groove on the
+top face.
+- **centre hole Ø20 left empty** for the input knob (Ø11 → 4.5 mm all round); the knob stands
+  5 mm proud of the ring, so you pinch it through the hole.
+- **3 pins Ø5.6 × 6.2** drop into the planets' Ø6 bores at r 15.875, angles 33.75 / 153.75 /
+  273.75 (the 3mf's planet positions) → 0.2 mm clearance.
+- underside **relieved 0.7** over each planet (r 11.5 pocket) so the spinning planets don't rub;
+  the ring itself rests on the **fixed frame's top face** (r 24.35 … 30) — that is the only
+  sliding contact, i.e. a printed thrust seat.
+- print pose = flipped (ring on the bed, pins up); `parts/output_carrier.stl` and the 3mf
+  object `output` (laid beside the spinner on the plate) are already in that pose.
+
+Checked in `carrier.sculta` (assembly pose, reference solids): carrier↔frame **CONTACT**
+(thrust seat, by design), carrier↔sun **CLEAR 2.64** (reference sun is a plain Ø14.7 disc; over
+the real knob it is 4.5), carrier↔planets **CLEAR 0.20** (pins in the bores, 0.7 under the ring).
+
 ## Tooth form (matched to the 3mf's ring, measured from the mesh)
 
 - 24 DP, 20° pressure angle, addendum **0.95 m**, dedendum **1.15 m** (the 3mf's ring: tip
@@ -61,18 +84,20 @@ FASTCOGS_3MF=/path/to/FAST-CogsPlanetaryGearsFidgetSpinner.3mf ./build.sh
    `−4ψ·Zs/Zp`): all CLEAR, min 0.1148 (ring root ↔ planet tip).
 2. exports `parts/sun.stl` and `parts/planet.stl` (the new meshes).
 3. `assemble.py` — reads the user's own copy of the 3mf, keeps its frame mesh, writes
-   `parts/fastcogs-5to1.3mf` (5 objects, print-in-place layout) and
-   `parts/fastcogs-5to1_pip.stl`, then checks the **mesh-level** gaps by slicing:
+   `parts/fastcogs-5to1.3mf` (6 objects: frame, sun+input knob, 3 planets in place; the output
+   knob laid beside them on the plate) and `parts/fastcogs-5to1_pip.stl`, then checks the
+   **mesh-level** gaps by slicing:
    z 0.6 / 1.3 / 10.7 → frame↔planet **0.125**, sun↔planet **0.234**; z 6.0 → frame↔planet
    **1.295**, sun↔planet **0.317**; frame↔sun 17. (tooth bands mesh, mid-height clears)
-4. `render.py` — `preview.png` (iso) and `parts/slice_z1.5.png` / `slice_z6.png` (cross-sections
-   of the real meshes).
+4. `render.py` — `preview.png` (assembled), `preview_plate.png` (plate layout),
+   `parts/slice_z1.5.png` / `slice_z6.png` (cross-sections of the real meshes).
 
 ## Files
 
 | file | what |
 |---|---|
-| `verify.sculta` | Sculta model of the 5:1 gear set + clearance/sweep checks |
+| `verify.sculta` | Sculta model of the 5:1 gear set (with the input knob) + clearance/sweep checks |
+| `carrier.sculta` | output knob (ring + 3 pins) + reference solids + fit checks |
 | `assemble.py` | mesh surgery: 3mf frame + new sun/planets → 3mf + STL + slice checks |
 | `render.py` | iso + cross-section PNGs |
 | `build.sh` | runs all of the above |

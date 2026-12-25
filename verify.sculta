@@ -63,6 +63,11 @@ ring = ring | color(0.27,0.30,0.36)
 sun = cyl(ROOTS-0.1, H, z0=0, segs=96)
 sun = sun | add(radial(extrude2d(_ts, 0, H), ZS))
 sun = sun | cut(cyl(3.0, H+2, z0=-1, segs=64))
+# input knob on top of the sun: Ø11 x 11 (must stay under r 5.88 - the planets' top tooth
+# bands come within 6.08 of the sun's centre), 12 grip grooves, 45 deg top chamfer
+sun = sun | add(cyl(5.5, 11.0, z0=H, segs=96))
+sun = sun | cut(cyl(0.7, 8.0, z0=H+2.0, segs=24) | radial(12, r=5.9))
+sun = sun | cut(cone(6.5, 4.5, 1.0, z0=H+10.0, segs=96))
 sun = sun | color(0.78,0.79,0.82)
 
 # planets are crowned like the 3mf's: full tooth depth only in the bands z 1.2..1.8 and

@@ -1,0 +1,59 @@
+# Output knob (carrier) for the 5:1 FAST-Cogs spinner - printed SEPARATELY, drops on top.
+# Ring you hold (the whole ring is the knob): r 10..30, z 12..18 (6 mm tall, 20 mm wide),
+# 48 grip flutes, centre hole Ø20 left empty for the input knob.
+# 3 pins Ø5.6 x 6.2 into the planets' Ø6 bores at r = 15.875, angles 33.75/153.75/273.75
+# (the planet positions of the modified 3mf). Underside relieved 0.7 over each planet so the
+# planets spin without touching; the ring rests on the FIXED frame's top face (r 24.35..30).
+# Print orientation: flipped (rot 180 about X) so the ring lies on the bed and the pins point
+# up - export that.
+units("mm")
+
+C    = 15.875     # planet centre radius (24 DP, 48T ring + 12T sun + 18T planets)
+A0   = 33.75      # planet angles: 33.75 + 120k  (ring phase 3.75 + 30 deg grid)
+NP   = 3
+ZT   = 12.0       # spinner top face (frame, sun, planets all end here)
+ZC0  = 12.0       # carrier underside = on the frame's top face
+ZC1  = 18.0       # carrier top = 6 mm thick
+RIN  = 10.0       # centre hole (input knob is Ø11, so 4.5 mm all round)
+ROUT = 30.0       # ring outer (28.5 at the flute roots)
+KN   = 48         # grip flutes
+PR   = 2.8        # pin radius: planet bore is r 3.0 -> 0.2 clearance
+PZ   = 6.5        # pin tip depth (reaches 5.5 mm into the 12 mm planet)
+PREL = 0.7        # underside relief over each planet
+PRF  = 11.5       # relief radius around each planet centre
+
+# ---------- reference spinner (simplified solids: fit checks + render only) ----------
+frame = extrude2d(circle2d(34.0, segs=96), 0, ZT)
+frame = frame | cut(cyl(24.35, ZT+1, z0=-0.5, segs=96))
+frame = frame | color(0.30, 0.33, 0.38)
+sun = extrude2d(circle2d(7.36, segs=64), 0, ZT)
+sun = sun | add(cyl(5.5, 11.0, z0=ZT, segs=64))
+sun = sun | color(0.75, 0.76, 0.80)
+_ref = extrude2d(circle2d(10.53, segs=64), 0, ZT)
+_ref = _ref | cut(cyl(3.0, ZT+1, z0=-0.5, segs=64))
+_ref = _ref | color(0.83, 0.62, 0.22)
+planet0 = _ref | move(C*cos(A0*pi/180), C*sin(A0*pi/180), 0)
+planet1 = _ref | move(C*cos((A0+120)*pi/180), C*sin((A0+120)*pi/180), 0)
+planet2 = _ref | move(C*cos((A0+240)*pi/180), C*sin((A0+240)*pi/180), 0)
+
+# ---------- the carrier ----------
+_kp = [((ROUT if k%2==0 else ROUT-1.5)*cos(k*pi/KN), (ROUT if k%2==0 else ROUT-1.5)*sin(k*pi/KN)) for k in range(2*KN)]
+carrier = extrude2d(_kp, ZC0, ZC1)
+carrier = carrier | cut(cyl(RIN, ZC1-ZC0+2, z0=ZC0-1, segs=128))
+carrier = carrier | cut(cyl(PRF, PREL+0.2, z0=ZC0-0.2, segs=64) | radial(NP, r=C))
+_pin = cyl(PR, ZC0+PREL-PZ+0.2, z0=PZ, segs=32) | add(cone(1.9, PR, 0.9, z0=PZ-0.9, segs=32))
+carrier = carrier | add(_pin | radial(NP, r=C))
+# pointer groove on the top face so you can count turns
+carrier = carrier | cut(box(8.0, 2.5, 0.8, at=(17.0, 0, ZC1-0.4)))
+carrier = carrier | rot(0,0,A0)
+carrier = carrier | color(0.86, 0.38, 0.14)
+
+# print pose: ring on the bed, pins up
+carrier_print = carrier | rot(180, 0, 0) | align_z0(0) | color(0.86, 0.38, 0.14)
+
+# ---------- checks (assembly pose) ----------
+clearance(carrier, frame)
+clearance(carrier, sun)
+clearance(carrier, planet0)
+clearance(carrier, planet1)
+clearance(carrier, planet2)

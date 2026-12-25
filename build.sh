@@ -23,6 +23,16 @@ $S eval --scene --strict --out parts/sun.stl /tmp/_fc_sun.sculta | tail -1
 } > /tmp/_fc_pl.sculta
 $S eval --scene --strict --out parts/planet.stl /tmp/_fc_pl.sculta | tail -1
 
+# 2b. output knob (separate part): verify against reference solids, export in print pose
+$S eval --scene --strict carrier.sculta | grep -E '^(OK|ERR)|clearance'
+grep -v '^clearance' carrier.sculta > /tmp/_fc_car.sculta
+{ sed '/^carrier_print = /d' /tmp/_fc_car.sculta
+  echo 'del("frame"); del("sun"); del("planet0"); del("planet1"); del("planet2")'
+  echo 'carrier_print = carrier | rot(180,0,0) | align_z0(0)'
+  echo 'del("carrier")'
+} > /tmp/_fc_car_print.sculta
+$S eval --scene --strict --out parts/output_carrier.stl /tmp/_fc_car_print.sculta | tail -1
+
 # 3. assemble the modified 3mf (needs the user's own copy of the original 3mf)
 if [ -f "$SRC" ]; then
   FASTCOGS_3MF="$SRC" python3 assemble.py

@@ -37,8 +37,10 @@ gear with a Ø6 bore (pinch it, or fit it on a pin). Keeping the finger hole mea
 ## Input knob + output knob
 
 **Input knob** (fused to the sun, printed with the spinner): Ø11 × 11 mm on the sun's top face,
-12 grip grooves, 45° top chamfer. It has to stay under Ø11.8 — the planets' top tooth bands
-come within 6.08 mm of the sun's centre, so a wider knob collides with them.
+12 grip grooves, flat top. It has to stay under Ø11.8 — the planets' top tooth bands come within
+6.08 mm of the sun's centre, so a wider knob collides with them. The sun is **solid from the
+bed up** (no centre bore): the earlier Ø6 bore was blind under the knob, so the knob had to
+bridge it; filling it in removes the bridge.
 
 **Output knob** (`carrier.sculta`, **printed separately**, drops on top): the whole ring is the
 knob you hold — r 10 … 30 (Ø60), 6 mm tall (z 12 … 18), 48 grip flutes, a pointer groove on the
@@ -91,6 +93,13 @@ FASTCOGS_3MF=/path/to/FAST-CogsPlanetaryGearsFidgetSpinner.3mf ./build.sh
    **1.295**, sun↔planet **0.317**; frame↔sun 17. (tooth bands mesh, mid-height clears)
 4. `render.py` — `preview.png` (assembled), `preview_plate.png` (plate layout),
    `parts/slice_z1.5.png` / `slice_z6.png` (cross-sections of the real meshes).
+
+## Mesh checks (in assemble.py, fail the build)
+
+`check_stl.py`'s `nonmanifold=0` does not catch a disconnected shell: a stray cut left the sun
+with 0.5 mm of empty space at z 22.0–22.5 and a floating cap on top, which the slicer reported
+as "empty layers between 22 and 23". `assemble.py` now counts shells per part (must be 1) and
+scans every 0.05 mm for empty slices — both printed, both gate the build.
 
 ## Files
 

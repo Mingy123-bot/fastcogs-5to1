@@ -202,6 +202,45 @@ def min_gap(Va, Ta, Vb, Tb, z):
     return best
 
 
+# ---- mesh sanity: one shell per part, no empty slices (a stray cut can leave a floating
+# ---- cap that is still watertight, which check_stl.py's nonmanifold=0 will not catch) ----
+def shells(V, T):
+    key = lambda p: (round(p[0], 4), round(p[1], 4), round(p[2], 4))
+    par = {}
+
+    def find(x):
+        par.setdefault(x, x)
+        while par[x] != x:
+            par[x] = par[par[x]]; x = par[x]
+        return x
+
+    for a, b, c in T:
+        ra, rb, rc = find(key(V[a])), find(key(V[b])), find(key(V[c]))
+        par[ra] = rb; par[find(rc)] = rb
+    return len({find(key(p)) for p in V})
+
+
+def empty_slices(V, T):
+    zs = [p[2] for p in V]
+    z = min(zs) + 0.05; bad = []
+    while z < max(zs) - 0.05:
+        hit = False
+        for a, b, c in T:
+            A, B, C = V[a], V[b], V[c]
+            if (A[2] - z) * (B[2] - z) < 0 or (B[2] - z) * (C[2] - z) < 0 or (C[2] - z) * (A[2] - z) < 0:
+                hit = True; break
+        if not hit:
+            bad.append(round(z, 2))
+        z += 0.05
+    return bad
+
+
+for nm, (V, T) in (("frame", (fV, fT)), ("sun", (sunV, sT)), ("planet", (pV, pT)), ("output", (outV, oT))):
+    sh = shells(V, T); gaps = empty_slices(V, T)
+    print("mesh %-7s shells=%d empty_slices=%s" % (nm, sh, gaps[:5] if gaps else "none"))
+    if sh != 1 or gaps:
+        sys.exit("mesh check failed for %s (shells=%d, empty z=%s)" % (nm, sh, gaps[:5]))
+
 pd = {name: (V, T) for name, V, T in parts}
 print("assembled: frame verts %d, sun %d, planets %d x3" %
       (len(fV), len(sunV), len(pV)))

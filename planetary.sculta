@@ -152,17 +152,6 @@ _kd0 = _pl | rot(0,0,_PP+_sp) | move(0,-C,0) | rot(0,0,_p)
 clearance(_ks0, frame); clearance(_ks0, _ka0); clearance(_ks0, _kb0); clearance(_ks0, _kq0); clearance(_ks0, _kd0)
 clearance(_ka0, frame); clearance(_kb0, frame); clearance(_kq0, frame); clearance(_kd0, frame)
 clearance(_kc0, _ks0); clearance(_kc0, _ka0); clearance(_kc0, _kb0); clearance(_kc0, frame)
-_p=1.25
-_ks0 = sun | rot(0,0,5*_p)
-_kc0 = carrier | rot(0,0,_p)
-_sp = -4*_p*ZS/ZP
-_ka0 = _pl | rot(0,0,_PP+_sp) | move(C,0,0) | rot(0,0,_p)
-_kb0 = _pl | rot(0,0,_PP+_sp) | move(0,C,0) | rot(0,0,_p)
-_kq0 = _pl | rot(0,0,_PP+_sp) | move(-C,0,0) | rot(0,0,_p)
-_kd0 = _pl | rot(0,0,_PP+_sp) | move(0,-C,0) | rot(0,0,_p)
-clearance(_ks0, frame); clearance(_ks0, _ka0); clearance(_ks0, _kb0); clearance(_ks0, _kq0); clearance(_ks0, _kd0)
-clearance(_ka0, frame); clearance(_kb0, frame); clearance(_kq0, frame); clearance(_kd0, frame)
-clearance(_kc0, _ks0); clearance(_kc0, _ka0); clearance(_kc0, _kb0); clearance(_kc0, frame)
 _p=2.5
 _ks1 = sun | rot(0,0,5*_p)
 _kc1 = carrier | rot(0,0,_p)

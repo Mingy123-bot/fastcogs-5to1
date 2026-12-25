@@ -74,7 +74,7 @@ the carrier rests on the gear tops after the drop (a little drag on the sun).
 ## Verification (run by ./build.sh, printed by the tool)
 
 - `WT=ok NM=0` on all 7 bodies (watertight, 0 non-manifold)
-- static clearances (all `CLEAR`): frame↔carrier **6.94** (carrier never touches the frame),
+- static clearances (99 queries, all `CLEAR`): frame↔carrier **6.94** (carrier never touches the frame),
   frame↔planets **0.233**, carrier↔sun **0.295** (shaft in the centre bore), carrier↔planets
   **0.279** (pin head in the planet's bore shoulder), sun↔planets **0.238**, planet↔planet
   **2.59**, planet1↔planet3 **14.99**

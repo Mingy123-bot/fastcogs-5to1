@@ -98,7 +98,7 @@ def iso_plot(parts, out, scale=11.0, az=35.0, el=32.0, shift=None, centre=(90.0,
 if __name__ == "__main__":
     parts = load_parts()
     slice_plot(parts, 1.5, os.path.join(HERE, "parts/slice_z1.5.png"))
-    slice_plot(parts, 6.0, os.path.join(HERE, "parts/slice_z6.png"))
+    slice_plot(parts, 5.9, os.path.join(HERE, "parts/slice_z6.png"))   # 5.9: just off the bulge apex plane (z=6 is a vertex plane)
     iso_plot(parts, os.path.join(HERE, "preview_plate.png"), scale=9.0,
              shift={}, centre=(124.0, 90.0))
     iso_plot(parts, os.path.join(HERE, "preview.png"), scale=12.0, shift=True)

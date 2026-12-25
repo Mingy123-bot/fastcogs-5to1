@@ -1,103 +1,81 @@
-# fastcogs-5to1 — FAST-Cogs-style planetary fidget, 4 planets, **5:1**, 24 DP, print-in-place
+# fastcogs-5to1 — the FAST-Cogs planetary fidget 3mf, modified from 3:1 to **5:1**
 
-The reference (`FAST-CogsPlanetaryGearsFidgetSpinner.3mf`) is 48T ring / 24T sun / **6 × 12T
-planets** at 24 DP → 3.000:1. This is the same design language (24 DP, no floor, gears straight
-on the bed, knurled frame = the fixed ring, no supports, one print) built for **5:1**.
+Source: `FAST-CogsPlanetaryGearsFidgetSpinner.3mf` ("Planetary Gears Finger Fidget Spinners"
+by G-Man Projects) — 48T internal ring + 24T sun + **6 × 12T planets**, 24 DP, 12 mm tall,
+parts pre-laid on the plate in their working positions (print-in-place), ratio
+`1 + 48/24 = 3.000 : 1`.
 
-**Why 4 planets and not 6:** for a ring-fixed single stage `ratio = 1 + Zr/Zs` and
-`Zr = Zs + 2·Zp`, so `ratio = 2 + 2·Zp/Zs`. Six equally spaced planets need their pitch
-circles not to overlap: `2·C·sin(30°) > Zp·m` with `C = m(Zs+Zp)/2` → **`Zp < Zs`**, which caps
-6 planets at **below 4:1**. 5:1 needs `Zp = 1.5·Zs` — impossible for six, or five (5 planets
-fail by 0.03·Zs), for any module. Four planets fit (`Zp = 1.5·Zs` requires `Zt ≥ 8`), so:
+This repo holds the **modification**: the frame (the big knurled 6-arm spiral ring, the 3mf's
+own mesh) is untouched; the gears are replaced so the reduction is 5:1.
 
 ```
-ratio = 1 + Zr/Zs = 1 + 64/16 = 5.000 : 1     (ring fixed, sun in, carrier out)
-24 DP (m = 1.05833):  sun 16T  ·  planet 24T x4  ·  ring 64T
-assembly: Zr = Zs + 2·Zp -> 64 = 16 + 48 ;  (Zs+Zp)/4 = 10 and Zr/4 = 16, both integer
+ratio = 1 + Zr/Zs = 1 + 48/12 = 5.000 : 1        ring fixed, sun in, planets orbit out
+24 DP (m = 1.05833):  sun 12T  ·  planet 18T  ·  ring 48T (unchanged frame)
+assembly: Zr = Zs + 2·Zp -> 48 = 12 + 2·18 ;  (Zs+Zp)/3 = 10 and Zr/3 = 16, both integer
 ```
 
+## What changed vs the 3mf
+
+| part | 3mf (3:1) | this (5:1) |
+|---|---|---|
+| frame (48T ring + spiral grip) | — | **unchanged mesh** |
+| sun | 24T, Ø17–20 splined finger bore | **12T**, Ø14.7, Ø6 bore |
+| planets | 6 × 12T, 10-lobe socket, crowned | **3 × 18T**, Ø6 bore, **crowned the same way** |
+| planets' positions | 30° + 60°k | 30° / 150° / 270° (three of the original six) |
+| ratio | 3.000 : 1 | **5.000 : 1** |
+
+**Why 3 planets, not 6.** For a ring-fixed stage `ratio = 1 + Zr/Zs` and `Zr = Zs + 2·Zp`, so
+`ratio = 2 + 2·Zp/Zs`: 5:1 needs `Zp = 1.5·Zs`. Six (or five) equally spaced planets need
+their pitch circles not to overlap, `2·C·sin(π/N) > Zp·m` → `Zp < Zs`, which caps 6 planets
+below 4:1. Three planets satisfy `(Zs+Zp)/3` integer, so 3 it is.
+
+**Why the finger hole is gone.** The 3mf's sun is a ring around a Ø17–20 splined finger hole;
+a 12T sun at 24 DP only reaches Ø14.7 with a root Ø10.1 — no room. The sun is now a plain 12T
+gear with a Ø6 bore (pinch it, or fit it on a pin). Keeping the finger hole means keeping the
+24T sun, which forces a 96T ring (4 × 36T planets, frame ~2× bigger) — not done here.
+
+## Tooth form (matched to the 3mf's ring, measured from the mesh)
+
+- 24 DP, 20° pressure angle, addendum **0.95 m**, dedendum **1.15 m** (the 3mf's ring: tip
+  r 24.35, root r 26.56, pitch 25.4; its planets: tip 7.34, root 5.25)
+- the 3mf's gears are **zero-backlash and crowned**: tooth depth is full only in the bands
+  z ≈ 1.2–1.8 and 10.2–10.8, tapering to the root by z ≈ 3.3 / 8.7, with a plain cylinder
+  between. The new planets are crowned identically (a full-height 18T tooth would hit the
+  frame's mid-height bore r 25.4); the new sun is full height (it clears by 0.2 mm).
+- new gears get **BL = 0.25** (the ring stays as printed) → that is where the mesh clearance
+  comes from: ring↔planet 0.115, sun↔planet 0.234 at the pitch circle.
+- **phase**: the ring's tooth centres are at 3.75° + k·7.5° about the ring's centre (which sits
+  at (0, −0.503) in the frame's mesh frame — the 3mf's own sun is placed 0.5 mm off the mesh
+  origin because that *is* the ring centre). Sun and planets are rotated +3.75° and each
+  planet is phased `180 + 180/Zp + θ` to suit its angle.
+
+## Build / verify
+
 ```
-./build.sh
+FASTCOGS_3MF=/path/to/FAST-CogsPlanetaryGearsFidgetSpinner.3mf ./build.sh
 ```
 
-Requires only `npx -y sculta-3d`. Outputs:
+1. `verify.sculta` — the whole 5:1 gear set modelled in Sculta (48T ring generated flat at its
+   deepest section, 12T sun, 3 × 18T crowned planets): `--strict` eval, 70 `clearance()`
+   queries, plus a **6-pose conjugate sweep** at 5:1 (sun `5ψ`, planets orbit `ψ`, planet spin
+   `−4ψ·Zs/Zp`): all CLEAR, min 0.1148 (ring root ↔ planet tip).
+2. exports `parts/sun.stl` and `parts/planet.stl` (the new meshes).
+3. `assemble.py` — reads the user's own copy of the 3mf, keeps its frame mesh, writes
+   `parts/fastcogs-5to1.3mf` (5 objects, print-in-place layout) and
+   `parts/fastcogs-5to1_pip.stl`, then checks the **mesh-level** gaps by slicing:
+   z 0.6 / 1.3 / 10.7 → frame↔planet **0.125**, sun↔planet **0.234**; z 6.0 → frame↔planet
+   **1.295**, sun↔planet **0.317**; frame↔sun 17. (tooth bands mesh, mid-height clears)
+4. `render.py` — `preview.png` (iso) and `parts/slice_z1.5.png` / `slice_z6.png` (cross-sections
+   of the real meshes).
+
+## Files
 
 | file | what |
 |---|---|
-| `planetary.sculta` | parametric source (mm, Z-up, bed = z 0) |
-| `parts/planetary_pip.stl` | the print — all 7 bodies in place, **Ø83.7 × 20.4 mm** |
-| `planetary.glb` | assembly with materials |
-| `preview.png` / `blueprint.svg` | renders |
+| `verify.sculta` | Sculta model of the 5:1 gear set + clearance/sweep checks |
+| `assemble.py` | mesh surgery: 3mf frame + new sun/planets → 3mf + STL + slice checks |
+| `render.py` | iso + cross-section PNGs |
+| `build.sh` | runs all of the above |
 
-## Gear data (verified, not eyeballed)
-
-- module **`m = 25.4/24 = 1.05833`** (24 DP — the FAST-Cogs module), pressure angle 20°,
-  **5.0 mm face** (chunky like the reference), 4 planets at 90°
-- backlash `BL = 0.25` → 0.25 mm per mesh; tip widths: sun 0.42, planet 0.49, ring 0.65 mm
-- centre distance 21.167 mm; planets clear each other by 2.59 mm (they would have collided
-  at 6 or 5 planets, see above)
-- involute flanks from the base circle; radial shank below it (16T and 24T are below 17T only
-  for the 16T sun, which gets the shank)
-
-## Z stack (mm) — no floor, no supports
-
-| z | part | note |
-|---|---|---|
-| 0 … 5.0 | sun, 4 planets | **on the bed**: bed footprint = the full gear disc |
-| 0 … 5.4 | ring (64T internal), part of the frame | ring teeth printed from z 0 too |
-| 0 … 7.4 | 4 pins, part of the carrier | stand on the bed inside the planet bores |
-| 5.8 … 8.0 | **carrier bars**: 4 straight rectangles (5 wide), planet pad to planet pad | square outline, first layer only |
-| 6.4 … 8.0 | carrier **web plate**: the square fills in, hole = the cone void | 1 mm below the pads' top |
-| 6.4 … 14.0 | **output knob**: Ø19, 12 grooves, on the same 45° cone | cone `r + z = 15.9` |
-| 0 … 9.6 | frame: 48-flute knurl, 64T internal gear, plain bore above the teeth | no lip, no notch |
-| → 20.4 | sun shaft Ø8 → Ø12 knob (10 flutes) | **input** knob, pokes out of the carrier bore |
-
-**Nothing needs support.** Every wall is vertical except 45° cones (the sun's knob and the cone
-under the output knob), and every part starts on the bed:
-
-- **Gears on the bed** — sun, planets and ring teeth all start at z 0 (the FAST-Cogs trick:
-  no floor, so no gear bottom is printed over air).
-- **Carrier** = 4 straight bars + square web plate + grooved knob, all on one 45° cone. First
-  layer = four 5 mm bars pad-to-pad (square outline), 139 mm² including pads and pins. At
-  z 6.4 the square fills in as a plate and the knob's ring starts at the same height, so the
-  wide part is a hole inside the square; plate and knob share the cone void `r + z = 15.9`,
-  whose radius at z 6.4 equals the knob's radius (9.5), closing at the bore at z 11.6.
-- **Sun retention**: Ø8.6 centre bore takes the Ø8 shaft; the Ø12 knob (cone r 4→6) cannot
-  pass it. **Planet retention**: 45° shoulder in the planet bore (r 5→4) over the pin's Ø9.4 head.
-- Grip the knurled frame, turn the **Ø12 grey knob** (sun, in) — the **orange Ø19 grooved knob**
-  (carrier, out) turns 5× slower: 5 turns in = 1 turn out.
-
-**Trade-offs of the FAST-Cogs layout kept here:** the carrier no longer reaches the frame, so
-nothing holds the train *into* the frame (lift the knob and the sun + planets come out), and
-the carrier rests on the gear tops after the drop (a little drag on the sun).
-
-## Verification (run by ./build.sh, printed by the tool)
-
-- `WT=ok NM=0` on all 7 bodies (watertight, 0 non-manifold)
-- static clearances (99 queries, all `CLEAR`): frame↔carrier **6.94** (carrier never touches the frame),
-  frame↔planets **0.233**, carrier↔sun **0.295** (shaft in the centre bore), carrier↔planets
-  **0.279** (pin head in the planet's bore shoulder), sun↔planets **0.238**, planet↔planet
-  **2.59**, planet1↔planet3 **14.99**
-- **kinematic check**: 6 carrier angles over one ring pitch with `sun = 5ψ`, `carrier = ψ`,
-  planet spin `−4ψ·Zs/Zp` + ψ; 13 clearances per pose: **78/78 CLEAR**, min **0.231 mm**
-- **retention probes** (in-source; empty = build fails): planet down 3 mm → caught by the pin
-  head; sun down 3 mm → knob cone in the centre bore; sun up 2 mm → carrier web plate. All hit.
-- layer probes: z 5.9 → 4 bars + pads + pins 139 mm²; z 7.0 → square plate with cone hole
-  213 mm²; z 9.0 → knob wall 25 mm²; z 13.9 → top face Ø18.9, 43 mm²
-- exported STL: 25 566 tris, 0 non-manifold edges, min z = 0.00, 28.8 cm³ (Ø83.7 × 20.4)
-
-## How to print
-
-- **0.4 mm nozzle, 0.2 mm layers**, 3–4 walls, 20–30 % infill, **supports OFF**, no brim.
-  PLA or PETG. Tightest clearance 0.23 mm ≈ half a 0.4 line — if anything welds, 0.16 mm layers.
-- Print in the exported orientation (knurl + gear faces on the bed, knobs up). Do not rotate.
-- Let it cool, then turn the input knob.
-
-## Deliberate approximations
-
-- Hand-turned fidget, not a torque transmission: no bearings, no thrust washers, 0.25 mm
-  printed-polymer backlash, planets float 0.24 mm radially on their pins.
-- Teeth are involute flanks truncated to a flat tip, no root fillet, no profile shift.
-- 4 planets instead of the reference's 6 — the ratio forces it (see the top of this file).
-- Frame OD is 84 mm (a 64T ring at 24 DP) vs the reference's 67 mm (48T); a 3-planet 5:1 in
-  the exact reference frame would be 12T/18T/48T at 24 DP, but its 12T sun tips are 0.37 mm.
+The original 3mf's mesh is **not** in this repo (its licence does not allow redistribution) —
+`parts/` is gitignored and everything rebuilds from your own copy of the 3mf.

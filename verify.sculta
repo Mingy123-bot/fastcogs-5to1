@@ -1,0 +1,141 @@
+# FAST-Cogs 3mf (48T ring / 24T sun / 6 x 12T planets, 24 DP -> 3:1) modified to 5:1:
+# the frame (48T ring, the 3mf mesh) is kept; the sun becomes 12T and the planets 18T, 3 of the
+# original 6 placed at 30/150/270 deg.  NZP: Zr = Zs + 2*Zp -> 48 = 12 + 2*18; 3 planets at
+# 120 deg: (Zs+Zp)/3 = 10 integer, Zr/3 = 16 integer.  Ratio 1 + 48/12 = 5.000 : 1.
+# Tooth form matches the 3mf ring: 24 DP, 20 deg, tip 24.35 / root 26.56 on the ring
+# (addendum 0.95m, dedendum 1.15m), ring BL 0 (as printed there), new gears BL 0.25.
+# This file is the VERIFICATION model (ring generated flat at its deepest section); the
+# deliverable is assembled from the 3mf frame mesh + sun.stl + planet.stl by assemble.py.
+units("mm")
+
+M   = 25.4/24
+AL  = 20*pi/180
+INVA= tan(AL)-AL
+BL  = 0.25
+BLR = 0.0
+NS  = 6
+ZS=12
+ZP=18
+ZR=48
+NP=3
+RPS = M*ZS/2
+RPP = M*ZP/2
+RPR = M*ZR/2
+ADD = 0.95*M
+DED = 1.15*M
+TIPS  = RPS + ADD
+ROOTS = RPS - DED
+TIPPP = RPP + ADD
+ROOTP = RPP - DED
+TIPR  = RPR - ADD
+ROOTR = RPR + DED
+C   = RPS + RPP
+H   = 12.0
+
+def invf(a)=tan(a)-a
+def SI(j)=j if j<=NS else 2*NS+1-j
+def SG(j)=-1 if j<=NS else 1
+def RstU(s,rg,rb,tip)=rg if s<=0 else rb+(tip-rb)*(s-1)/(NS-1)
+def hU(s,rg,rb,tip,rp,P4,hb)=hb if s<=0 else P4/rp+INVA-invf(acos(rb/RstU(s,rg,rb,tip)))
+def RstI(s,tip,ro)=tip+(ro-tip)*s/NS
+def hI(R,rp,P4,rb)=P4/rp-INVA+invf(acos(rb/R))
+
+P4S  = pi*RPS/(2*ZS)-BL/2
+P4P  = pi*RPP/(2*ZP)-BL/2
+P4R  = pi*RPR/(2*ZR)-BLR/2
+RBS  = RPS*cos(AL)
+RBP  = RPP*cos(AL)
+RBR  = RPR*cos(AL)
+RGS  = ROOTS-0.3
+RGP  = ROOTP-0.3
+HBS  = P4S/RPS+INVA
+HBP  = P4P/RPP+INVA
+
+_ts = [(RstU(SI(j),RGS,RBS,TIPS)*cos(SG(j)*hU(SI(j),RGS,RBS,TIPS,RPS,P4S,HBS)), RstU(SI(j),RGS,RBS,TIPS)*sin(SG(j)*hU(SI(j),RGS,RBS,TIPS,RPS,P4S,HBS))) for j in range(2*NS+2)]
+_tp = [(RstU(SI(j),RGP,RBP,TIPPP)*cos(SG(j)*hU(SI(j),RGP,RBP,TIPPP,RPP,P4P,HBP)), RstU(SI(j),RGP,RBP,TIPPP)*sin(SG(j)*hU(SI(j),RGP,RBP,TIPPP,RPP,P4P,HBP))) for j in range(2*NS+2)]
+_tring = [(RstI(SI(j),TIPR,ROOTR+0.4)*cos(SG(j)*hI(RstI(SI(j),TIPR,ROOTR+0.4),RPR,P4R,RBR)), RstI(SI(j),TIPR,ROOTR+0.4)*sin(SG(j)*hI(RstI(SI(j),TIPR,ROOTR+0.4),RPR,P4R,RBR))) for j in range(2*NS+2)]
+
+ring = cyl(ROOTR+1.0, H, z0=0, segs=128)
+ring = ring | cut(cyl(ROOTR-0.05, H+2, z0=-1, segs=128))
+ring = ring | add(radial(extrude2d(_tring, 0, H), ZR))
+ring = ring | color(0.27,0.30,0.36)
+
+sun = cyl(ROOTS-0.1, H, z0=0, segs=96)
+sun = sun | add(radial(extrude2d(_ts, 0, H), ZS))
+sun = sun | cut(cyl(3.0, H+2, z0=-1, segs=64))
+sun = sun | color(0.78,0.79,0.82)
+
+# planets are crowned like the 3mf's: full tooth depth only in the bands z 1.2..1.8 and
+# 10.2..10.8, tapering to the root by z 3.3 / 8.7, plain root cylinder in between (the frame's
+# ring teeth are crowned the same way - a full-height planet tooth would hit the ring's mid bore)
+_R0 = ROOTP + 0.67*(TIPPP-ROOTP)
+_crown = revolve([(0,0),(_R0,0),(TIPPP,1.2),(TIPPP,1.8),(ROOTP,3.3),(ROOTP,8.7),
+                  (TIPPP,10.2),(TIPPP,10.8),(_R0,12.0),(0,12.0)], segs=96)
+_pl = cyl(ROOTP-0.1, H, z0=0, segs=64)
+_pl = _pl | add(radial(extrude2d(_tp, 0, H), ZP))
+_pl = _pl | intersect(_crown)
+_pl = _pl | cut(cyl(3.0, H+2, z0=-1, segs=64))
+_PP = 180 + 180/ZP
+
+planet1 = _pl | rot(0,0,_PP+30)  | move(C*cos(30*pi/180), C*sin(30*pi/180), 0)  | color(0.85,0.62,0.2)
+planet2 = _pl | rot(0,0,_PP+150) | move(C*cos(150*pi/180), C*sin(150*pi/180), 0) | color(0.85,0.62,0.2)
+planet3 = _pl | rot(0,0,_PP+270) | move(C*cos(270*pi/180), C*sin(270*pi/180), 0) | color(0.85,0.62,0.2)
+
+clearance(ring, sun)
+clearance(ring, planet1); clearance(ring, planet2); clearance(ring, planet3)
+clearance(sun, planet1); clearance(sun, planet2); clearance(sun, planet3)
+clearance(planet1, planet2); clearance(planet2, planet3); clearance(planet1, planet3)
+_p=1.25
+_ks0 = sun | rot(0,0,5*_p)
+_sp = -4*_p*ZS/ZP
+_ka0 = _pl | rot(0,0,_PP+30+_sp) | move(C*cos(30*pi/180), C*sin(30*pi/180), 0) | rot(0,0,_p)
+_kb0 = _pl | rot(0,0,_PP+150+_sp) | move(C*cos(150*pi/180), C*sin(150*pi/180), 0) | rot(0,0,_p)
+_kd0 = _pl | rot(0,0,_PP+270+_sp) | move(C*cos(270*pi/180), C*sin(270*pi/180), 0) | rot(0,0,_p)
+clearance(_ks0, ring); clearance(_ks0, _ka0); clearance(_ks0, _kb0); clearance(_ks0, _kd0)
+clearance(_ka0, ring); clearance(_kb0, ring); clearance(_kd0, ring)
+clearance(_ka0, _kb0); clearance(_kb0, _kd0); clearance(_ka0, _kd0)
+_p=2.5
+_ks1 = sun | rot(0,0,5*_p)
+_sp = -4*_p*ZS/ZP
+_ka1 = _pl | rot(0,0,_PP+30+_sp) | move(C*cos(30*pi/180), C*sin(30*pi/180), 0) | rot(0,0,_p)
+_kb1 = _pl | rot(0,0,_PP+150+_sp) | move(C*cos(150*pi/180), C*sin(150*pi/180), 0) | rot(0,0,_p)
+_kd1 = _pl | rot(0,0,_PP+270+_sp) | move(C*cos(270*pi/180), C*sin(270*pi/180), 0) | rot(0,0,_p)
+clearance(_ks1, ring); clearance(_ks1, _ka1); clearance(_ks1, _kb1); clearance(_ks1, _kd1)
+clearance(_ka1, ring); clearance(_kb1, ring); clearance(_kd1, ring)
+clearance(_ka1, _kb1); clearance(_kb1, _kd1); clearance(_ka1, _kd1)
+_p=3.75
+_ks2 = sun | rot(0,0,5*_p)
+_sp = -4*_p*ZS/ZP
+_ka2 = _pl | rot(0,0,_PP+30+_sp) | move(C*cos(30*pi/180), C*sin(30*pi/180), 0) | rot(0,0,_p)
+_kb2 = _pl | rot(0,0,_PP+150+_sp) | move(C*cos(150*pi/180), C*sin(150*pi/180), 0) | rot(0,0,_p)
+_kd2 = _pl | rot(0,0,_PP+270+_sp) | move(C*cos(270*pi/180), C*sin(270*pi/180), 0) | rot(0,0,_p)
+clearance(_ks2, ring); clearance(_ks2, _ka2); clearance(_ks2, _kb2); clearance(_ks2, _kd2)
+clearance(_ka2, ring); clearance(_kb2, ring); clearance(_kd2, ring)
+clearance(_ka2, _kb2); clearance(_kb2, _kd2); clearance(_ka2, _kd2)
+_p=5.0
+_ks3 = sun | rot(0,0,5*_p)
+_sp = -4*_p*ZS/ZP
+_ka3 = _pl | rot(0,0,_PP+30+_sp) | move(C*cos(30*pi/180), C*sin(30*pi/180), 0) | rot(0,0,_p)
+_kb3 = _pl | rot(0,0,_PP+150+_sp) | move(C*cos(150*pi/180), C*sin(150*pi/180), 0) | rot(0,0,_p)
+_kd3 = _pl | rot(0,0,_PP+270+_sp) | move(C*cos(270*pi/180), C*sin(270*pi/180), 0) | rot(0,0,_p)
+clearance(_ks3, ring); clearance(_ks3, _ka3); clearance(_ks3, _kb3); clearance(_ks3, _kd3)
+clearance(_ka3, ring); clearance(_kb3, ring); clearance(_kd3, ring)
+clearance(_ka3, _kb3); clearance(_kb3, _kd3); clearance(_ka3, _kd3)
+_p=6.25
+_ks4 = sun | rot(0,0,5*_p)
+_sp = -4*_p*ZS/ZP
+_ka4 = _pl | rot(0,0,_PP+30+_sp) | move(C*cos(30*pi/180), C*sin(30*pi/180), 0) | rot(0,0,_p)
+_kb4 = _pl | rot(0,0,_PP+150+_sp) | move(C*cos(150*pi/180), C*sin(150*pi/180), 0) | rot(0,0,_p)
+_kd4 = _pl | rot(0,0,_PP+270+_sp) | move(C*cos(270*pi/180), C*sin(270*pi/180), 0) | rot(0,0,_p)
+clearance(_ks4, ring); clearance(_ks4, _ka4); clearance(_ks4, _kb4); clearance(_ks4, _kd4)
+clearance(_ka4, ring); clearance(_kb4, ring); clearance(_kd4, ring)
+clearance(_ka4, _kb4); clearance(_kb4, _kd4); clearance(_ka4, _kd4)
+_p=7.5
+_ks5 = sun | rot(0,0,5*_p)
+_sp = -4*_p*ZS/ZP
+_ka5 = _pl | rot(0,0,_PP+30+_sp) | move(C*cos(30*pi/180), C*sin(30*pi/180), 0) | rot(0,0,_p)
+_kb5 = _pl | rot(0,0,_PP+150+_sp) | move(C*cos(150*pi/180), C*sin(150*pi/180), 0) | rot(0,0,_p)
+_kd5 = _pl | rot(0,0,_PP+270+_sp) | move(C*cos(270*pi/180), C*sin(270*pi/180), 0) | rot(0,0,_p)
+clearance(_ks5, ring); clearance(_ks5, _ka5); clearance(_ks5, _kb5); clearance(_ks5, _kd5)
+clearance(_ka5, ring); clearance(_kb5, ring); clearance(_kd5, ring)
+clearance(_ka5, _kb5); clearance(_kb5, _kd5); clearance(_ka5, _kd5)

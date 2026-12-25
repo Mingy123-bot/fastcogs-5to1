@@ -244,7 +244,7 @@ for nm, (V, T) in (("frame", (fV, fT)), ("sun", (sunV, sT)), ("planet", (pV, pT)
 pd = {name: (V, T) for name, V, T in parts}
 print("assembled: frame verts %d, sun %d, planets %d x3" %
       (len(fV), len(sunV), len(pV)))
-for z in (0.6, 1.3, 6.0, 10.7):
+for z in (0.6, 1.3, 3.5, 4.6, 6.75, 10.7):
     g_sp = min_gap(pd["frame"][0], pd["frame"][1], pd["sun"][0], pd["sun"][1], z)
     g_p = [min_gap(pd["frame"][0], pd["frame"][1], pd[p][0], pd[p][1], z)
            for p in ("planet1", "planet2", "planet3")]
@@ -252,3 +252,24 @@ for z in (0.6, 1.3, 6.0, 10.7):
            for p in ("planet1", "planet2", "planet3")]
     print("z=%4.1f  frame-sun %.3f  frame-planet %.3f/%.3f/%.3f  sun-planet %.3f/%.3f/%.3f"
           % (z, g_sp, *g_p, *g_s))
+
+# ---- play: how far the sun can be pushed off-centre before a tooth touches --------------
+def _shift(V, dx):
+    return [(x + dx, y, z) for x, y, z in V]
+
+
+def play_z(Vs, Ts, Vp, Tp, z):
+    lo, hi = 0.0, 0.6
+    for _ in range(7):
+        mid = (lo + hi) / 2
+        if min_gap(_shift(Vs, mid), Ts, Vp, Tp, z) > 0.001:
+            lo = mid
+        else:
+            hi = mid
+    return lo
+
+
+for z in (1.3, 4.6):
+    p1 = play_z(pd["sun"][0], pd["sun"][1], pd["planet1"][0], pd["planet1"][1], z)
+    print("play z=%4.1f  sun slides %.3f mm off-centre (%.3f mm diameter) before the teeth touch"
+          % (z, p1, 2 * p1))

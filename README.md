@@ -19,8 +19,8 @@ assembly: Zr = Zs + 2·Zp -> 48 = 12 + 2·18 ;  (Zs+Zp)/3 = 10 and Zr/3 = 16, bo
 | part | 3mf (3:1) | this (5:1) |
 |---|---|---|
 | frame (48T ring + spiral grip) | — | **unchanged mesh** |
-| sun | 24T, Ø17–20 splined finger bore | **12T**, Ø14.7, Ø6 bore |
-| planets | 6 × 12T, 10-lobe socket, crowned | **3 × 18T**, Ø6 bore, **crowned the same way** |
+| sun | 24T, Ø17–20 splined finger bore | **12T**, Ø14.7, solid body + input knob |
+| planets | 6 × 12T, 10-lobe socket, crowned, mid bulge | **3 × 18T**, Ø6 bore, same crown + bulge |
 | planets' positions | 30° + 60°k | 30° / 150° / 270° (three of the original six) |
 | ratio | 3.000 : 1 | **5.000 : 1** |
 
@@ -47,8 +47,8 @@ knob you hold — r 10 … 30 (Ø60), 6 mm tall (z 12 … 18), 48 grip flutes, a
 top face.
 - **centre hole Ø20 left empty** for the input knob (Ø11 → 4.5 mm all round); the knob stands
   5 mm proud of the ring, so you pinch it through the hole.
-- **3 pins Ø5.6 × 6.2** drop into the planets' Ø6 bores at r 15.875, angles 33.75 / 153.75 /
-  273.75 (the 3mf's planet positions) → 0.2 mm clearance.
+- **3 pins Ø5.8 × 6.2** drop into the planets' Ø6 bores at r 15.875, angles 33.75 / 153.75 /
+  273.75 (the 3mf's planet positions) → 0.10 mm clearance (0.2 before, too sloppy).
 - underside **relieved 0.7** over each planet (r 11.5 pocket) so the spinning planets don't rub;
   the ring itself rests on the **fixed frame's top face** (r 24.35 … 30) — that is the only
   sliding contact, i.e. a printed thrust seat.
@@ -57,18 +57,37 @@ top face.
 
 Checked in `carrier.sculta` (assembly pose, reference solids): carrier↔frame **CONTACT**
 (thrust seat, by design), carrier↔sun **CLEAR 2.64** (reference sun is a plain Ø14.7 disc; over
-the real knob it is 4.5), carrier↔planets **CLEAR 0.20** (pins in the bores, 0.7 under the ring).
+the real knob it is 4.5), carrier↔planets **CLEAR 0.10** (pins in the bores, 0.7 under the ring).
 
-## Tooth form (matched to the 3mf's ring, measured from the mesh)
+## Tooth form + the planet lock (measured from the 3mf meshes)
 
 - 24 DP, 20° pressure angle, addendum **0.95 m**, dedendum **1.15 m** (the 3mf's ring: tip
-  r 24.35, root r 26.56, pitch 25.4; its planets: tip 7.34, root 5.25)
-- the 3mf's gears are **zero-backlash and crowned**: tooth depth is full only in the bands
-  z ≈ 1.2–1.8 and 10.2–10.8, tapering to the root by z ≈ 3.3 / 8.7, with a plain cylinder
-  between. The new planets are crowned identically (a full-height 18T tooth would hit the
-  frame's mid-height bore r 25.4); the new sun is full height (it clears by 0.2 mm).
-- new gears get **BL = 0.25** (the ring stays as printed) → that is where the mesh clearance
-  comes from: ring↔planet 0.115, sun↔planet 0.234 at the pitch circle.
+  r 24.41, root r 26.50, pitch 25.4; its planets: tip 7.34, root 5.25). The 3mf's own
+  ring↔planet clearance, measured on its assembled meshes, is **0.077** (ring↔planet) and
+  **0.084** (sun↔planet) — so its "zero backlash" is really ~0.08 mm of built-in clearance.
+- **All three gears have the same z skeleton** (measured slice by slice):
+  - meshing **teeth only in the bands** z 1.0–2.2 and 9.8–11.0 (in print coords; the 3mf's
+    |mesh z| 4.2–5.0), chamfered down to the root at z 3.0 / 9.0 and to the pitch radius at
+    the rims (z 0 / 12);
+  - a **revolved mid profile** between the bands that locks the planets:
+    | part | mid plane (z 6) | bead at z 4.0 / 8.0 |
+    |---|---|---|
+    | frame (48T ring, 3mf mesh) | bore 25.458 | bore **24.598** (protruding inward) |
+    | planet 18T | **bulge** r 9.483 | valley r 8.624 |
+    | sun 12T | valley r 6.292 | bead **7.151** |
+    The planet's bulge reaches r 25.358 from the ring axis while the ring's bead sits at
+    r 24.598: the planet is 0.76 mm wider than the bead opening, so it **cannot move axially**
+    and cannot fall out radially; the sun's bead (7.151) is 0.86 wider than its valley and
+    rides in the planets' valley (C − 8.624 = 7.251 → 0.10 clearance), locking the sun too.
+    A planet would have to grow 0.76 mm taller to escape → **it is trapped**.
+- the planet's bulge/valley profile is the frame's measured bore minus C minus 0.10
+  (z 6.0: 9.483, 5.5: 9.436, 5.0: 9.289, 4.5: 9.023, 4.0: 8.624, 3.0–4.0: 8.624).
+- **clearance**: new sun BL = 0, planet BL = 0.175 (so the planet's 0.175 tooth thinning is
+  split between both meshes, like the 3mf's own ~0.08 mm) → ring↔planet **0.089**,
+  sun↔planet **0.082** at the tooth bands (vs 0.115 / 0.234 before — the old model was 1.5×
+  and 3× looser and had no mid bulge, which is why the planets fell out and the sun rattled).
+- **measured play**: the sun slides **0.094 mm off-centre (0.19 mm diameter)** at the tooth
+  band and 0.122 mm at the mid bead before a tooth touches (the old model had ~2 mm).
 - **phase**: the ring's tooth centres are at 3.75° + k·7.5° about the ring's centre (which sits
   at (0, −0.503) in the frame's mesh frame — the 3mf's own sun is placed 0.5 mm off the mesh
   origin because that *is* the ring centre). Sun and planets are rotated +3.75° and each
@@ -80,17 +99,19 @@ the real knob it is 4.5), carrier↔planets **CLEAR 0.20** (pins in the bores, 0
 FASTCOGS_3MF=/path/to/FAST-CogsPlanetaryGearsFidgetSpinner.3mf ./build.sh
 ```
 
-1. `verify.sculta` — the whole 5:1 gear set modelled in Sculta (48T ring generated flat at its
-   deepest section, 12T sun, 3 × 18T crowned planets): `--strict` eval, 70 `clearance()`
-   queries, plus a **6-pose conjugate sweep** at 5:1 (sun `5ψ`, planets orbit `ψ`, planet spin
-   `−4ψ·Zs/Zp`): all CLEAR, min 0.1148 (ring root ↔ planet tip).
+1. `verify.sculta` — the whole 5:1 gear set modelled in Sculta (48T ring rebuilt from the
+   3mf's measured bore profile, 12T sun, 3 × 18T planets with the mid bulge): `--strict`
+   eval, 70 `clearance()` queries, plus a **6-pose conjugate sweep** at 5:1 (sun `5ψ`, planets
+   orbit `ψ`, planet spin `−4ψ·Zs/Zp`): all CLEAR, min 0.070, median 0.081.
 2. exports `parts/sun.stl` and `parts/planet.stl` (the new meshes).
 3. `assemble.py` — reads the user's own copy of the 3mf, keeps its frame mesh, writes
    `parts/fastcogs-5to1.3mf` (6 objects: frame, sun+input knob, 3 planets in place; the output
    knob laid beside them on the plate) and `parts/fastcogs-5to1_pip.stl`, then checks the
    **mesh-level** gaps by slicing:
-   z 0.6 / 1.3 / 10.7 → frame↔planet **0.125**, sun↔planet **0.234**; z 6.0 → frame↔planet
-   **1.295**, sun↔planet **0.317**; frame↔sun 17. (tooth bands mesh, mid-height clears)
+   z 0.6 / 1.3 / 10.7 → frame↔planet **0.089**, sun↔planet **0.082**; z 4.6 / 6.75 →
+   frame↔planet **0.11**, sun↔planet **0.10** (the bulge riding in the ring groove);
+   z 3.5 → 0.50 / 0.53; then the **play** measure (sun pushed off-centre until a tooth
+   touches) → 0.094 mm (0.19 mm diameter).
 4. `render.py` — `preview.png` (assembled), `preview_plate.png` (plate layout),
    `parts/slice_z1.5.png` / `slice_z6.png` (cross-sections of the real meshes).
 

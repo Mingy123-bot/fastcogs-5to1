@@ -17,7 +17,7 @@ ZC1  = 18.0       # carrier top = 6 mm thick
 RIN  = 10.0       # centre hole (input knob is Ø11, so 4.5 mm all round)
 ROUT = 30.0       # ring outer (28.5 at the flute roots)
 KN   = 48         # grip flutes
-PR   = 2.8        # pin radius: planet bore is r 3.0 -> 0.2 clearance
+PR   = 2.9        # pin radius: planet bore is r 3.0 -> 0.1 clearance (was 0.2, too sloppy)
 PZ   = 6.5        # pin tip depth (reaches 5.5 mm into the 12 mm planet)
 PREL = 0.7        # underside relief over each planet
 PRF  = 11.5       # relief radius around each planet centre
